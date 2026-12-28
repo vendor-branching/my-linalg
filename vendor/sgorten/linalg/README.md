@@ -7,7 +7,7 @@
 
 ---
 
-**This is just an example to demonstrate vendor branching.** This line was added to the original, but because vendor branching is used, this file can almost effortlessly be updated whenever @sgorsten decides to publish changes in his ("one-file") project.
+**`my-linalg` is just an example to demonstrate vendor branching.** This line was added to the original, but because vendor branching is used, this file can almost effortlessly be updated whenever @sgorsten decides to publish changes in his ("one-file") project.
 
 ---
 
