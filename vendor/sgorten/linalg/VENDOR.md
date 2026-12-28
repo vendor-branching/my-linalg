@@ -1,6 +1,8 @@
-# Vendor information for sgorten linalg
+# Vendor information for Sterling Orsten's linalg
 
-To perform a vendor drop, please start from these variables:
+(https://github.com/sgorsten/linalg)
+
+To import updates whenever `linalg` changes, please start from these variables:
 
 ```
 export V_VENDOR=sgorten
