@@ -1,8 +1,9 @@
 # vendor branching example
 
-This project imports Sterling Orsten's `linalg` project to demonstrate the concept of vendor branching.
+This project *imports* Sterling Orsten's `linalg` project as an example to demonstrate the concept of [vendor branching](https://axd1967.github.io/vendor-branching/).
 
-(Please note: nothing was actually compiled.)
+Please note:
 
-See also https://axd1967.github.io/vendor-branching/
+- **this is not just a fork**
+- (and nothing was actually compiled.)
 
