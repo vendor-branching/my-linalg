@@ -1,50 +1,29 @@
-#include "../linalg.h"
-using namespace linalg::aliases;
-
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "thirdparty/doctest.h"
+#include "test-linalg.h"
 
-#include <random>
 #include <algorithm>
 #include <typeinfo>
 
-using floating_point_types = doctest::Types<double, float>;
-using integral_types = doctest::Types<int, short, unsigned int, unsigned short>;
-using arithmetic_types = doctest::Types<double, float, int, short, unsigned int, unsigned short>;
-
-// Facility for retrieving random numbers
-class random_number_generator
-{
-    std::mt19937 rng;
-    std::normal_distribution<double> dist_double;
-    std::normal_distribution<float> dist_float;
-    std::uniform_int_distribution<int> dist_int;
-    std::uniform_int_distribution<short> dist_short;
-    std::uniform_int_distribution<unsigned> dist_uint;
-    std::uniform_int_distribution<unsigned short> dist_ushort;
-public:
-    random_number_generator() : dist_int(-1000, 1000), dist_short(-100, 100), dist_uint(0, 1000), dist_ushort(0, 100) {}
-
-    operator double () { return dist_double(rng); }
-    operator float () { return dist_float(rng); }
-    operator int () { return dist_int(rng); }
-    operator short () { return dist_short(rng); }
-    operator unsigned int () { return dist_uint(rng); }
-    operator unsigned short () { return dist_ushort(rng); }
-    template<class T> operator linalg::vec<T,2> () { return linalg::vec<T,2>((T)*this, (T)*this); }
-    template<class T> operator linalg::vec<T,3> () { return linalg::vec<T,3>((T)*this, (T)*this, (T)*this); }
-    template<class T> operator linalg::vec<T,4> () { return linalg::vec<T,4>((T)*this, (T)*this, (T)*this, *this); }
-    template<class T, int M> operator linalg::mat<T,M,2> () { return linalg::mat<T,M,2>((linalg::vec<T,M>)*this, (linalg::vec<T,M>)*this); }
-    template<class T, int M> operator linalg::mat<T,M,3> () { return linalg::mat<T,M,3>((linalg::vec<T,M>)*this, (linalg::vec<T,M>)*this, (linalg::vec<T,M>)*this); }
-    template<class T, int M> operator linalg::mat<T,M,4> () { return linalg::mat<T,M,4>((linalg::vec<T,M>)*this, (linalg::vec<T,M>)*this, (linalg::vec<T,M>)*this, (linalg::vec<T,M>)*this); }
-};
-static const int reps = 3; // Tests which use random data will be repeated this many times
+#define FLOATING_POINT_TYPES double, float
+#define INTEGRAL_TYPES int, short, unsigned int, unsigned short
+#define ARITHMETIC_TYPES double, float, int, short, unsigned int, unsigned short
 
 //////////////////////////////////////////////////////////
 // Test semantics of vec<T,M> element-wise constructors //
 //////////////////////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("vec<T,2> can be constructed from 2 elements of type T", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("vec<T,1> can be constructed from 1 element of type T", T, ARITHMETIC_TYPES) 
+{
+    random_number_generator rng;
+    for(int i=0; i<reps; ++i)
+    {
+        const T e0 = rng;
+        const linalg::vec<T,1> v(e0);
+        CHECK(v.x == e0); CHECK(v[0] == e0);
+    }
+}
+
+TEST_CASE_TEMPLATE("vec<T,2> can be constructed from 2 elements of type T", T, ARITHMETIC_TYPES) 
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -56,7 +35,7 @@ TEST_CASE_TEMPLATE("vec<T,2> can be constructed from 2 elements of type T", T, a
     }
 }
 
-TEST_CASE_TEMPLATE("vec<T,3> can be constructed from 3 elements of type T", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("vec<T,3> can be constructed from 3 elements of type T", T, ARITHMETIC_TYPES) 
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -69,7 +48,7 @@ TEST_CASE_TEMPLATE("vec<T,3> can be constructed from 3 elements of type T", T, a
     }
 }
 
-TEST_CASE_TEMPLATE("vec<T,4> can be constructed from 4 elements of type T", T, arithmetic_types)
+TEST_CASE_TEMPLATE("vec<T,4> can be constructed from 4 elements of type T", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -87,7 +66,20 @@ TEST_CASE_TEMPLATE("vec<T,4> can be constructed from 4 elements of type T", T, a
 // Test semantics of mat<T,M,N> column-wise constructors //
 ///////////////////////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("mat<T,2,2> can be constructed from 2 columns of type vec<T,2>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,1,1> can be constructed from 1 column of type vec<T,1>", T, ARITHMETIC_TYPES)
+{
+    random_number_generator rng;
+    for(int i=0; i<reps; ++i)
+    {
+        const T m00=rng;
+        const auto m = linalg::mat<T,1,1>(
+            linalg::vec<T,1>(m00)
+        );
+        CHECK(m.x.x == m00); CHECK(m[0][0] == m00); CHECK(m.row(0)[0] == m00);
+    }
+}
+
+TEST_CASE_TEMPLATE("mat<T,2,2> can be constructed from 2 columns of type vec<T,2>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -105,7 +97,7 @@ TEST_CASE_TEMPLATE("mat<T,2,2> can be constructed from 2 columns of type vec<T,2
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,2,3> can be constructed from 3 columns of type vec<T,2>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,2,3> can be constructed from 3 columns of type vec<T,2>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -126,7 +118,7 @@ TEST_CASE_TEMPLATE("mat<T,2,3> can be constructed from 3 columns of type vec<T,2
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,2,4> can be constructed from 4 columns of type vec<T,2>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,2,4> can be constructed from 4 columns of type vec<T,2>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -150,7 +142,7 @@ TEST_CASE_TEMPLATE("mat<T,2,4> can be constructed from 4 columns of type vec<T,2
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,3,2> can be constructed from 2 columns of type vec<T,3>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,3,2> can be constructed from 2 columns of type vec<T,3>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -171,7 +163,7 @@ TEST_CASE_TEMPLATE("mat<T,3,2> can be constructed from 2 columns of type vec<T,3
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,3,3> can be constructed from 3 columns of type vec<T,3>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,3,3> can be constructed from 3 columns of type vec<T,3>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -196,7 +188,7 @@ TEST_CASE_TEMPLATE("mat<T,3,3> can be constructed from 3 columns of type vec<T,3
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,3,4> can be constructed from 4 columns of type vec<T,3>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,3,4> can be constructed from 4 columns of type vec<T,3>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -225,7 +217,7 @@ TEST_CASE_TEMPLATE("mat<T,3,4> can be constructed from 4 columns of type vec<T,3
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,4,2> can be constructed from 2 columns of type vec<T,4>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,4,2> can be constructed from 2 columns of type vec<T,4>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -249,7 +241,7 @@ TEST_CASE_TEMPLATE("mat<T,4,2> can be constructed from 2 columns of type vec<T,4
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,4,3> can be constructed from 3 columns of type vec<T,4>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,4,3> can be constructed from 3 columns of type vec<T,4>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -278,7 +270,7 @@ TEST_CASE_TEMPLATE("mat<T,4,3> can be constructed from 3 columns of type vec<T,4
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,4,4> can be constructed from 4 columns of type vec<T,4>", T, arithmetic_types)
+TEST_CASE_TEMPLATE("mat<T,4,4> can be constructed from 4 columns of type vec<T,4>", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -316,17 +308,19 @@ TEST_CASE_TEMPLATE("mat<T,4,4> can be constructed from 4 columns of type vec<T,4
 // Test semantics of operator == and operator != //
 ///////////////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("vec<T,M> a and b compare equal if they contain exactly the same elements", T, arithmetic_types)
+TEST_CASE_TEMPLATE("vec<T,M> a and b compare equal if they contain exactly the same elements", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
     {
         const T a=rng, b=rng, c=rng, d=rng;
 
+        CHECK(linalg::vec<T,1>(a      ) == linalg::vec<T,1>(a      ));
         CHECK(linalg::vec<T,2>(a,b    ) == linalg::vec<T,2>(a,b    ));
         CHECK(linalg::vec<T,3>(a,b,c  ) == linalg::vec<T,3>(a,b,c  ));
         CHECK(linalg::vec<T,4>(a,b,c,d) == linalg::vec<T,4>(a,b,c,d));
 
+        CHECK_FALSE(linalg::vec<T,1>(a      ) == linalg::vec<T,1>(a+1      ));
         CHECK_FALSE(linalg::vec<T,2>(a,b    ) == linalg::vec<T,2>(a+1,b    ));
         CHECK_FALSE(linalg::vec<T,2>(a,b    ) == linalg::vec<T,2>(a,b+1    ));
         CHECK_FALSE(linalg::vec<T,3>(a,b,c  ) == linalg::vec<T,3>(a+1,b,c  ));
@@ -339,17 +333,19 @@ TEST_CASE_TEMPLATE("vec<T,M> a and b compare equal if they contain exactly the s
     }
 }
 
-TEST_CASE_TEMPLATE("vec<T,M> a and b compare unequal if at least one element differs between them", T, arithmetic_types)
+TEST_CASE_TEMPLATE("vec<T,M> a and b compare unequal if at least one element differs between them", T, ARITHMETIC_TYPES)
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
     {
         const T a=rng, b=rng, c=rng, d=rng;
 
+        CHECK_FALSE(linalg::vec<T,1>(a      ) != linalg::vec<T,1>(a      ));
         CHECK_FALSE(linalg::vec<T,2>(a,b    ) != linalg::vec<T,2>(a,b    ));
         CHECK_FALSE(linalg::vec<T,3>(a,b,c  ) != linalg::vec<T,3>(a,b,c  ));
         CHECK_FALSE(linalg::vec<T,4>(a,b,c,d) != linalg::vec<T,4>(a,b,c,d));
 
+        CHECK(linalg::vec<T,1>(a      ) != linalg::vec<T,1>(a+1      ));
         CHECK(linalg::vec<T,2>(a,b    ) != linalg::vec<T,2>(a+1,b    ));
         CHECK(linalg::vec<T,2>(a,b    ) != linalg::vec<T,2>(a,b+1    ));
         CHECK(linalg::vec<T,3>(a,b,c  ) != linalg::vec<T,3>(a+1,b,c  ));
@@ -366,15 +362,16 @@ TEST_CASE_TEMPLATE("vec<T,M> a and b compare unequal if at least one element dif
 // Test semantics of default constructors //
 ////////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("vec<T,M>'s default constructor zero-initializes its elements", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("vec<T,M>'s default constructor zero-initializes its elements", T, ARITHMETIC_TYPES) 
 {
+    const linalg::vec<T,1> v1; CHECK(v1 == linalg::vec<T,1>(0));
     const linalg::vec<T,2> v2; CHECK(v2 == linalg::vec<T,2>(0,0));
     const linalg::vec<T,3> v3; CHECK(v3 == linalg::vec<T,3>(0,0,0));
     const linalg::vec<T,4> v4; CHECK(v4 == linalg::vec<T,4>(0,0,0,0));
 }
 
 
-TEST_CASE_TEMPLATE("mat<T,M,N>'s default constructor zero-initializes its columns", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("mat<T,M,N>'s default constructor zero-initializes its columns", T, ARITHMETIC_TYPES) 
 {
     const linalg::vec<T,2> z2(0,0); 
     const linalg::vec<T,3> z3(0,0,0); 
@@ -397,19 +394,20 @@ TEST_CASE_TEMPLATE("mat<T,M,N>'s default constructor zero-initializes its column
 // Test semantics of scalar constructors //
 ///////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("vec<T,M>'s scalar constructor initializes its elements to the specified scalar", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("vec<T,M>'s scalar constructor initializes its elements to the specified scalar", T, ARITHMETIC_TYPES) 
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
     {
         const T s = rng;
+        const linalg::vec<T,1> v1(s); CHECK(v1 == linalg::vec<T,1>(s));
         const linalg::vec<T,2> v2(s); CHECK(v2 == linalg::vec<T,2>(s,s));
         const linalg::vec<T,3> v3(s); CHECK(v3 == linalg::vec<T,3>(s,s,s));
         const linalg::vec<T,4> v4(s); CHECK(v4 == linalg::vec<T,4>(s,s,s,s));
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,M,N>'s scalar constructor initializes its columns to the specified scalar", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("mat<T,M,N>'s scalar constructor initializes its columns to the specified scalar", T, ARITHMETIC_TYPES) 
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -437,7 +435,7 @@ TEST_CASE_TEMPLATE("mat<T,M,N>'s scalar constructor initializes its columns to t
 // Test semantics of pointer constructors //
 ////////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("vec<T,M>'s pointer constructor initializes its elements in order from a pointer to contiguous elements in memory", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("vec<T,M>'s pointer constructor initializes its elements in order from a pointer to contiguous elements in memory", T, ARITHMETIC_TYPES) 
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -450,7 +448,7 @@ TEST_CASE_TEMPLATE("vec<T,M>'s pointer constructor initializes its elements in o
     }
 }
 
-TEST_CASE_TEMPLATE("mat<T,M,N>'s pointer constructor initializes its elements in column-major order from a pointer to contiguous elements in memory", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("mat<T,M,N>'s pointer constructor initializes its elements in column-major order from a pointer to contiguous elements in memory", T, ARITHMETIC_TYPES) 
 {
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
@@ -478,7 +476,7 @@ TEST_CASE_TEMPLATE("mat<T,M,N>'s pointer constructor initializes its elements in
 // Test semantics of operator overloads //
 //////////////////////////////////////////
 
-TEST_CASE_TEMPLATE("arithmetic unary operator overloads on vec<T,M> are defined elementwise", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("arithmetic unary operator overloads on vec<T,M> are defined elementwise", T, ARITHMETIC_TYPES) 
 {
     using U = decltype(+T());
     random_number_generator rng;
@@ -501,13 +499,18 @@ TEST_CASE_TEMPLATE("arithmetic unary operator overloads on vec<T,M> are defined 
     }
 }
 
-TEST_CASE_TEMPLATE("arithmetic binary operator overloads on vec<T,M> are defined elementwise", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("arithmetic binary operator overloads on vec<T,M> are defined elementwise", T, ARITHMETIC_TYPES) 
 {
     using U = decltype(T()+T());
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
     {
-        const T a=rng, b=rng, c=rng, d=rng, e=rng, f=rng, g=rng, h=rng;
+        const T a=rng, b=rng, c=rng, d=rng;
+        T e=rng, f=rng, g=rng, h=rng;
+        while(e == 0) e=rng;
+        while(f == 0) f=rng;
+        while(g == 0) g=rng;
+        while(h == 0) h=rng;
 
         CHECK(linalg::vec<T,2>(a,b    ) + linalg::vec<T,2>(e,f    ) == linalg::vec<U,2>(a+e, b+f          ));
         CHECK(linalg::vec<T,3>(a,b,c  ) + linalg::vec<T,3>(e,f,g  ) == linalg::vec<U,3>(a+e, b+f, c+g     ));
@@ -527,7 +530,7 @@ TEST_CASE_TEMPLATE("arithmetic binary operator overloads on vec<T,M> are defined
     }
 }
 
-TEST_CASE_TEMPLATE("integral unary operator overloads on vec<T,M> are defined elementwise", T, integral_types) 
+TEST_CASE_TEMPLATE("integral unary operator overloads on vec<T,M> are defined elementwise", T, INTEGRAL_TYPES) 
 {
     using U = decltype(+T());
     random_number_generator rng;
@@ -541,13 +544,18 @@ TEST_CASE_TEMPLATE("integral unary operator overloads on vec<T,M> are defined el
     }
 }
 
-TEST_CASE_TEMPLATE("integral binary operator overloads on vec<T,M> are defined elementwise", T, integral_types) 
+TEST_CASE_TEMPLATE("integral binary operator overloads on vec<T,M> are defined elementwise", T, INTEGRAL_TYPES) 
 {
     using U = decltype(T()+T());
     random_number_generator rng;
     for(int i=0; i<reps; ++i)
     {
-        const T a=rng, b=rng, c=rng, d=rng, e=rng, f=rng, g=rng, h=rng;       
+        const T a=rng, b=rng, c=rng, d=rng;
+        T e=rng, f=rng, g=rng, h=rng;
+        while(e == 0) e=rng;
+        while(f == 0) f=rng;
+        while(g == 0) g=rng;
+        while(h == 0) h=rng;
 
         CHECK( linalg::vec<T,2>(a,b    ) % linalg::vec<T,2>(e,f    )  == linalg::vec<U,2>(a%e, b%f          ));
         CHECK( linalg::vec<T,3>(a,b,c  ) % linalg::vec<T,3>(e,f,g  )  == linalg::vec<U,3>(a%e, b%f, c%g     ));
@@ -575,7 +583,7 @@ TEST_CASE_TEMPLATE("integral binary operator overloads on vec<T,M> are defined e
     }
 }
 
-TEST_CASE_TEMPLATE("vec<T,M> does not have unintended argument dependent lookup on operator +=", T, arithmetic_types) 
+TEST_CASE_TEMPLATE("vec<T,M> does not have unintended argument dependent lookup on operator +=", T, ARITHMETIC_TYPES) 
 {
     std::vector<linalg::vec<T,3>> a, b = {{0,1,2}, {0,2,3}, {0,3,4}};
     CHECK(a.size() == 0);
@@ -610,6 +618,8 @@ TEST_CASE( "no unintended ADL on operator +=" )
 
 TEST_CASE( "fold functions behave as intended" )
 {
+    REQUIRE( any(bool1(false)) == false );
+    REQUIRE( any(bool1(true)) == true );
     REQUIRE( any(bool3(false,false,false)) == false );
     REQUIRE( any(bool3(true,false,false)) == true );
     REQUIRE( any(bool3(false,true,false)) == true );
@@ -756,7 +766,7 @@ TEST_CASE( "matrix inverse is correct for trivial cases" )
     REQUIRE( determinant(id4) == 1.0f );
 }
 
-TEST_CASE_TEMPLATE( "matrix inverse is correct for general case", T, floating_point_types )
+TEST_CASE_TEMPLATE( "matrix inverse is correct for general case", T, FLOATING_POINT_TYPES )
 {
     const linalg::mat<T,4,4> mat {{1,2,3,4}, {5,-6,7,8}, {9,10,-11,12}, {13,14,15,-16}};
     const linalg::mat<T,4,4> inv = inverse(mat);
@@ -771,7 +781,7 @@ TEST_CASE_TEMPLATE( "matrix inverse is correct for general case", T, floating_po
     }
 }
 
-TEST_CASE_TEMPLATE( "linalg::identity functions correctly", T, arithmetic_types )
+TEST_CASE_TEMPLATE( "linalg::identity functions correctly", T, ARITHMETIC_TYPES )
 {
     const linalg::mat<T,2,2> a2 {linalg::identity}, b2 {{1,0},{0,1}}, c2 {};
     const linalg::mat<T,3,3> a3 {linalg::identity}, b3 {{1,0,0},{0,1,0},{0,0,1}}, c3 {};
@@ -785,7 +795,7 @@ TEST_CASE_TEMPLATE( "linalg::identity functions correctly", T, arithmetic_types 
     REQUIRE(a4 != c4);
 }
 
-TEST_CASE_TEMPLATE( "rotation quaternions roundtrip with rotation matrices", T, floating_point_types )
+TEST_CASE_TEMPLATE( "rotation quaternions roundtrip with rotation matrices", T, FLOATING_POINT_TYPES )
 {
     std::mt19937 engine;
     std::normal_distribution<T> dist;
@@ -870,97 +880,6 @@ TEST_CASE( "hashing works as expected" )
             else REQUIRE( h(a) != h(b) ); // Note: Not required to be different in the general case
         }
     }
-}
-
-TEST_CASE( "special quaternion functions behave as expected" )
-{
-    // qexp of a scalar should simply be the exp of that scalar
-    require_approx_equal( qexp(float4(0,0,0,5)), float4(0,0,0,std::exp(5.0f)) );
-
-    // e^(tau*i) == 1
-    require_approx_equal( qexp(float4(6.28318531f,0,0,0)), float4(0,0,0,1) );
-
-    // e^(tau*j) == 1
-    require_approx_equal( qexp(float4(0,6.28318531f,0,0)), float4(0,0,0,1) );
-
-    // qlog of a scalar should simply be the log of that scalar
-    require_approx_equal( qlog(float4(0,0,0,5)), float4(0,0,0,std::log(5.0f)) );
-
-    // qexp(qlog(q)) == q
-    require_approx_equal( qexp(qlog(float4(1,2,3,4))), float4(1,2,3,4) );
-
-    // qpow of a scalar should simply be the pow of that scalar
-    require_approx_equal( qpow(float4(0,0,0,5), 3.14f), float4(0,0,0,std::pow(5.0f, 3.14f)) );
-
-    // qpow(q,2) == qmul(q,q)
-    require_approx_equal( qpow(float4(1,2,3,4), 2.0f), qmul(float4(1,2,3,4), float4(1,2,3,4)) );
-
-    // qpow(q,3) == qmul(q,q,q)
-    require_approx_equal( qpow(float4(1,2,3,4), 3.0f), qmul(float4(1,2,3,4), float4(1,2,3,4), float4(1,2,3,4)) );
-
-    // qpow(qpow(q,2),3) == qpow(q,2*3)
-    require_approx_equal( qpow(qpow(float4(1,2,3,4), 2.0f), 3.0f), qpow(float4(1,2,3,4), 2.0f*3.0f) );
-}
-
-float3 transform_point(const float4x4 & m, const float3 & p) { const auto r = mul(m,float4(p,1)); return r.xyz()/r.w; }
-
-TEST_CASE( "Projection matrices behave as intended" )
-{
-    const float n = 0.1f, f = 10.0f;
-    const float nx0 = -0.9f*n, ny0 = -0.6f*n, nx1 = 0.8f*n, ny1 = 0.7f*n, ncx = (nx0+nx1)/2, ncy = (ny0+ny1)/2;
-    const float fx0 = -0.9f*f, fy0 = -0.6f*f, fx1 = 0.8f*f, fy1 = 0.7f*f, fcx = (fx0+fx1)/2, fcy = (fy0+fy1)/2;
-
-    // Right handed OpenGL convention, x-right, y-up, z-back
-    const float4x4 gl_rh = frustum_matrix(nx0, nx1, ny0, ny1, n, f, linalg::neg_z, linalg::neg_one_to_one); 
-    require_approx_equal( transform_point(gl_rh, float3(ncx, ncy, -n)), float3( 0,  0, -1) );
-    require_approx_equal( transform_point(gl_rh, float3(ncx, ny0, -n)), float3( 0, -1, -1) );
-    require_approx_equal( transform_point(gl_rh, float3(ncx, ny1, -n)), float3( 0, +1, -1) );
-    require_approx_equal( transform_point(gl_rh, float3(nx0, ncy, -n)), float3(-1,  0, -1) );
-    require_approx_equal( transform_point(gl_rh, float3(nx1, ncy, -n)), float3(+1,  0, -1) );
-    require_approx_equal( transform_point(gl_rh, float3(fcx, fcy, -f)), float3( 0,  0, +1) );
-    require_approx_equal( transform_point(gl_rh, float3(fcx, fy0, -f)), float3( 0, -1, +1) );
-    require_approx_equal( transform_point(gl_rh, float3(fcx, fy1, -f)), float3( 0, +1, +1) );
-    require_approx_equal( transform_point(gl_rh, float3(fx0, fcy, -f)), float3(-1,  0, +1) );
-    require_approx_equal( transform_point(gl_rh, float3(fx1, fcy, -f)), float3(+1,  0, +1) );
-
-    // Left handed OpenGL convention, x-right, y-up, z-forward
-    const float4x4 gl_lh = frustum_matrix(nx0, nx1, ny0, ny1, n, f, linalg::pos_z, linalg::neg_one_to_one);
-    require_approx_equal( transform_point(gl_lh, float3(ncx, ncy, +n)), float3( 0,  0, -1) );
-    require_approx_equal( transform_point(gl_lh, float3(ncx, ny0, +n)), float3( 0, -1, -1) );
-    require_approx_equal( transform_point(gl_lh, float3(ncx, ny1, +n)), float3( 0, +1, -1) );
-    require_approx_equal( transform_point(gl_lh, float3(nx0, ncy, +n)), float3(-1,  0, -1) );
-    require_approx_equal( transform_point(gl_lh, float3(nx1, ncy, +n)), float3(+1,  0, -1) );
-    require_approx_equal( transform_point(gl_lh, float3(fcx, fcy, +f)), float3( 0,  0, +1) );
-    require_approx_equal( transform_point(gl_lh, float3(fcx, fy0, +f)), float3( 0, -1, +1) );
-    require_approx_equal( transform_point(gl_lh, float3(fcx, fy1, +f)), float3( 0, +1, +1) );
-    require_approx_equal( transform_point(gl_lh, float3(fx0, fcy, +f)), float3(-1,  0, +1) );
-    require_approx_equal( transform_point(gl_lh, float3(fx1, fcy, +f)), float3(+1,  0, +1) );
-
-    // Right handed Vulkan convention, x-right, y-down, z-forward
-    const float4x4 vk_rh = frustum_matrix(nx0, nx1, ny0, ny1, n, f, linalg::pos_z, linalg::zero_to_one);
-    require_approx_equal( transform_point(vk_rh, float3(ncx, ncy, +n)), float3( 0,  0, 0) );
-    require_approx_equal( transform_point(vk_rh, float3(ncx, ny0, +n)), float3( 0, -1, 0) );
-    require_approx_equal( transform_point(vk_rh, float3(ncx, ny1, +n)), float3( 0, +1, 0) );
-    require_approx_equal( transform_point(vk_rh, float3(nx0, ncy, +n)), float3(-1,  0, 0) );
-    require_approx_equal( transform_point(vk_rh, float3(nx1, ncy, +n)), float3(+1,  0, 0) );
-    require_approx_equal( transform_point(vk_rh, float3(fcx, fcy, +f)), float3( 0,  0, 1) );
-    require_approx_equal( transform_point(vk_rh, float3(fcx, fy0, +f)), float3( 0, -1, 1) );
-    require_approx_equal( transform_point(vk_rh, float3(fcx, fy1, +f)), float3( 0, +1, 1) );
-    require_approx_equal( transform_point(vk_rh, float3(fx0, fcy, +f)), float3(-1,  0, 1) );
-    require_approx_equal( transform_point(vk_rh, float3(fx1, fcy, +f)), float3(+1,  0, 1) );
-
-    // Left handed Vulkan convention, x-right, y-down, z-back
-    const float4x4 vk_lh = frustum_matrix(nx0, nx1, ny0, ny1, n, f, linalg::neg_z, linalg::zero_to_one); 
-    require_approx_equal( transform_point(vk_lh, float3(ncx, ncy, -n)), float3( 0,  0, 0) );
-    require_approx_equal( transform_point(vk_lh, float3(ncx, ny0, -n)), float3( 0, -1, 0) );
-    require_approx_equal( transform_point(vk_lh, float3(ncx, ny1, -n)), float3( 0, +1, 0) );
-    require_approx_equal( transform_point(vk_lh, float3(nx0, ncy, -n)), float3(-1,  0, 0) );
-    require_approx_equal( transform_point(vk_lh, float3(nx1, ncy, -n)), float3(+1,  0, 0) );
-    require_approx_equal( transform_point(vk_lh, float3(fcx, fcy, -f)), float3( 0,  0, 1) );
-    require_approx_equal( transform_point(vk_lh, float3(fcx, fy0, -f)), float3( 0, -1, 1) );
-    require_approx_equal( transform_point(vk_lh, float3(fcx, fy1, -f)), float3( 0, +1, 1) );
-    require_approx_equal( transform_point(vk_lh, float3(fx0, fcy, -f)), float3(-1,  0, 1) );
-    require_approx_equal( transform_point(vk_lh, float3(fx1, fcy, -f)), float3(+1,  0, 1) );
 }
 
 template<class T> void take(const T &) {}

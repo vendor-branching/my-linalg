@@ -21,7 +21,7 @@ export V_TAG=$V_LOCAL_VENDOR_DIR/$V_REF
 Then run these commands to perform the vendor drop:
 
 ```
-git switch --orphan=$V_VENDOR_BRANCH
+git switch $V_VENDOR_BRANCH
 git subtree pull --prefix=$V_LOCAL_VENDOR_DIR $V_URL $V_REF
 git tag $V_TAG $V_VENDOR_BRANCH
 git push --follow-tags $PROJECT_REMOTE $V_TAG
@@ -32,6 +32,6 @@ And finally, merge to `master` (or to an intermediate branch if you need to test
 
 ```
 git switch master
-git merge $V_VENDOR_BRANCH
+git merge --no-ff $V_TAG
 ```
 
