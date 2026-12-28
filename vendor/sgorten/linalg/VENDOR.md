@@ -1,4 +1,4 @@
-# Vendor information for Sterling Orsten's linalg C++ header file
+# Vendor information for Sterling Orsten's `linalg` C++ header file
 
 (https://github.com/sgorsten/linalg)
 
@@ -7,7 +7,7 @@ Why this VENDOR.md file? Everything that is imported from outside a project shou
 To import `linalg` updates (= a "vendor drop"), please define these variables:
 
 ```
-export V_VENDOR=sgorsten
+export V_VENDOR=sgorten		# there is an unintended typo here, sorry @sgorsten
 export V_PROJECT=linalg
 
 export V_VENDOR_REPO=$V_VENDOR/$V_PROJECT
