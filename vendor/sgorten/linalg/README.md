@@ -7,7 +7,7 @@
 
 ---
 
-**`my-linalg` is just an example to demonstrate vendor branching.** This line was added to my copy of (https://github.com/sgorsten/linalg/blob/main/README.md), but because of vendor branching, this file can almost effortlessly be updated whenever @sgorsten decides to publish changes in his ("one-file") project. This project also contains some trivial local modifications in this repo's copy of [linalg.h](https://github.com/vendor-branching/my-linalg/commit/631d3e3a16e781cddbf258162a66dec7270d6b91).
+**`my-linalg` is just an example to demonstrate vendor branching.** This line was added to my copy of (https://github.com/sgorsten/linalg/blob/main/README.md), but by applying the [vendor branching](https://axd1967.github.io/vendor-branching/) pattern, this file can almost effortlessly be updated whenever @sgorsten decides to publish changes in this ("one-file") project. This project also contains some trivial local modifications in this repo's copy of [linalg.h](https://github.com/vendor-branching/my-linalg/commit/631d3e3a16e781cddbf258162a66dec7270d6b91) to demonstrate the core feature of this concept. See also the top-level [README](README.md).
 
 ---
 
