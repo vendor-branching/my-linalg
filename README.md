@@ -7,3 +7,5 @@ Please note:
 - **this is not just a fork**
 - (and nothing was actually compiled.)
 
+Users of libraries listed at https://github.com/r-lyeh/single_file_libs could benefit from mastering this concept.
+
