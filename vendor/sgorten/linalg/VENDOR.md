@@ -1,4 +1,4 @@
-# Vendor information for https://github.com/sgorsten/linalg
+# Vendor information for sgorten linalg
 
 To perform a vendor drop, please start from these variables:
 
