@@ -2,7 +2,13 @@
 
 (https://github.com/sgorsten/linalg)
 
-Why this VENDOR.md file? Everything that is imported from outside a project should be somehow documented so that the original artefacts can always be traced back and their copies in your project can be updated. While this cannot be done by simply "stuffing" a copy somewhere, this is a frequent way of working in many projects that will lead to issues later.
+Why this VENDOR.md file?
+
+Everything that is imported from outside of a project should somehow be documented so that the original artefacts can always be retrieved and their copies in your project can be updated. While this cannot be done by simply "stuffing" a copy somewhere, this is a frequent way of working in many projects that will lead to issues later.
+
+This file is located in the master branch, not in the vendor branch.
+
+---
 
 To import `linalg` updates (= a "vendor drop"), please define these variables:
 
