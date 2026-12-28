@@ -2,6 +2,7 @@
 
 ## busy
 - import vendor's v2.2
+- move variables to VENDOR file
 
 ## 2027-12-28 0146 v0.3
 - small local modifications in vendor code to simulate local changes
