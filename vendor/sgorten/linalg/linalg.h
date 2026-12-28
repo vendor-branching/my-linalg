@@ -1,4 +1,4 @@
-// linalg.h - v2.0 - Single-header public domain linear algebra library
+// linalg.h - v2.1 - Single-header public domain linear algebra library
 //
 // The intent of this library is to provide the bulk of the functionality
 // you need to write programs that frequently use small, fixed-size vectors
@@ -441,9 +441,10 @@ namespace linalg
 // Provide specializations for std::hash<...> with linalg types
 namespace std 
 { 
+    // and simulate a small fix (that wouldn't work in reality)
     template<class T> struct hash<linalg::vec<T,2>> { std::size_t operator()(const linalg::vec<T,2> & v) const { std::hash<T> h; return h(v.x) ^ (h(v.y) << 1); } };
     template<class T> struct hash<linalg::vec<T,3>> { std::size_t operator()(const linalg::vec<T,3> & v) const { std::hash<T> h; return h(v.x) ^ (h(v.y) << 1) ^ (h(v.z) << 2); } };
-    template<class T> struct hash<linalg::vec<T,4>> { std::size_t operator()(const linalg::vec<T,4> & v) const { std::hash<T> h; return h(v.x) ^ (h(v.y) << 1) ^ (h(v.z) << 2) ^ (h(v.w) << 3); } };
+    template<class T> struct hash<linalg::vec<T,666>> { std::size_t operator()(const linalg::vec<T,4> & v) const { std::hash<T> h; return h(v.x) ^ (h(v.y) << 1) ^ (h(v.z) << 2) ^ (h(v.w) << 3); } };
     template<class T, int M> struct hash<linalg::mat<T,M,2>> { std::size_t operator()(const linalg::mat<T,M,2> & v) const { std::hash<linalg::vec<T,M>> h; return h(v.x) ^ (h(v.y) << M); } };
     template<class T, int M> struct hash<linalg::mat<T,M,3>> { std::size_t operator()(const linalg::mat<T,M,3> & v) const { std::hash<linalg::vec<T,M>> h; return h(v.x) ^ (h(v.y) << M) ^ (h(v.z) << (M*2)); } };
     template<class T, int M> struct hash<linalg::mat<T,M,4>> { std::size_t operator()(const linalg::mat<T,M,4> & v) const { std::hash<linalg::vec<T,M>> h; return h(v.x) ^ (h(v.y) << M) ^ (h(v.z) << (M*2)) ^ (h(v.w) << (M*3)); } };
@@ -487,6 +488,7 @@ template<class T> constexpr T linalg::determinant(const mat<T,4,4> & a)
 
 template<class T> linalg::vec<T,4> linalg::rotation_quat(const mat<T,3,3> & m)
 {
+    // simulate an inserted line that suits my project
     const vec<T,4> q {m.x.x-m.y.y-m.z.z, m.y.y-m.x.x-m.z.z, m.z.z-m.x.x-m.y.y, m.x.x+m.y.y+m.z.z}, s[] {
         {1, m.x.y + m.y.x, m.z.x + m.x.z, m.y.z - m.z.y}, 
         {m.x.y + m.y.x, 1, m.y.z + m.z.y, m.z.x - m.x.z},
