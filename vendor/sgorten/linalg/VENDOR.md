@@ -11,7 +11,7 @@ export V_LOCAL_VENDOR_DIR=vendor/$V_VENDOR/$V_REPO
 export V_VENDOR_BRANCH=vendor/$V_VENDOR/$V_REPO/source # to distinguish from $VENDOR/contrib branches
 ```
 
-Define the vendor version to import when performing successive drops:
+Define/update the vendor version to import when performing a drop:
 
 ```
 export V_REF=v2.2
@@ -28,7 +28,7 @@ git push --follow-tags $PROJECT_REMOTE $V_TAG
 git push $PROJECT_REMOTE $V_VENDOR_BRANCH
 ```
 
-And finally, merge to `master` (or to an intermediate branch if you need to test the vendor drop)
+And finally, merge (`--no-ff`) to `master` (or to an intermediate branch if you need to test the vendor drop)
 
 ```
 git switch master
