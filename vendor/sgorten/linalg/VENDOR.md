@@ -18,33 +18,37 @@ export V_PROJECT=linalg
 
 export V_VENDOR_REPO=$V_VENDOR/$V_PROJECT
 export V_URL=https://github.com/$V_VENDOR_REPO.git
-export V_LOCAL_VENDOR_DIR=vendor/$V_VENDOR/$V_PROJECT
-export V_VENDOR_BRANCH=vendor/$V_VENDOR/$V_PROJECT/source # to distinguish from $VENDOR/contrib branches
+
+export V_VENDOR_DIR=vendor/$V_VENDOR/$V_PROJECT
+export V_VENDOR_BRANCH=vendor/$V_VENDOR/$V_PROJECT/source 	# 'source' to distinguish from $V_VENDOR_BRANCH/contrib/* branches
+export V_VENDOR_FILE=$V_VENDOR_DIR/VENDOR.md
 ```
 
 Define/update the vendor version `V_REF` to import when performing a drop:
 
 ```
 export V_REF=v2.2
-export V_TAG=$V_LOCAL_VENDOR_DIR/$V_REF
+export V_TAG=$V_VENDOR_DIR/$V_REF
 ```
 
-Then run these commands to perform the vendor drop:
+Then run following commands to perform the vendor drop:
 
 ```
+git switch master		# never touch anything in the vendor branch ($V_VENDOR_BRANCH)!
+nano $V_VENDOR_FILE		# here, update V_REF to define which version must be imported
+git commit
+
 git switch $V_VENDOR_BRANCH
-git subtree pull --prefix=$V_LOCAL_VENDOR_DIR $V_URL $V_REF
-git tag $V_TAG $V_VENDOR_BRANCH
-git push --follow-tags $MY_REMOTE $V_TAG
-git push $MY_REMOTE $V_VENDOR_BRANCH
-```
+git subtree pull --prefix=$V_VENDOR_DIR $V_URL $V_REF
+git tag $V_TAG
+git push --tags $V_VENDOR_BRANCH
 
-And finally, merge (`--no-ff`) to `master` (or to an intermediate branch if you need to test the vendor drop)
-
-```
 git switch master
 git merge --no-ff $V_TAG
 ```
 
+## Other information that might be needed in the vendor file
+
 Note that in later iterations, this file could become a script to further simplify things. Experience tells that writing such as script is not so trivial. 
 
+Why naming `V_*`? So you can run `env | grep V_`.
