@@ -2,33 +2,36 @@
 
 (https://github.com/sgorsten/linalg)
 
-Why this VENDOR.md file?
-
-Everything that is imported from outside of a project should somehow be documented so that the original artefacts can always be retrieved and their copies in your project can be updated. While this cannot be done by simply "stuffing" a copy somewhere, this is a frequent way of working in many projects that will lead to issues later.
-
-This file is located in the master branch, not in the vendor branch.
+For more details about this file, see https://axd1967.github.io/vendor-branching/systems/TEMPLATE.html
 
 ---
 
 To import `linalg` updates (= a "vendor drop"), please define these variables:
 
 ```
+# vendor metadata
+
 export V_VENDOR=sgorten		# there is an unintended typo here, sorry @sgorsten
 export V_PROJECT=linalg
-
-export V_VENDOR_REPO=$V_VENDOR/$V_PROJECT
-export V_URL=https://github.com/$V_VENDOR_REPO.git
-
-export V_VENDOR_DIR=vendor/$V_VENDOR/$V_PROJECT
-export V_VENDOR_BRANCH=vendor/$V_VENDOR/$V_PROJECT/source 	# 'source' to distinguish from $V_VENDOR_BRANCH/contrib/* branches
-export V_VENDOR_FILE=$V_VENDOR_DIR/VENDOR.md
 ```
 
 Define/update the vendor version `V_REF` to import when performing a drop:
 
 ```
 export V_REF=v2.2
+
+export V_VENDOR_REPO=$V_VENDOR/$V_PROJECT
+export V_URL=https://github.com/$V_VENDOR_REPO.git
+```
+
+
+```
+# local setup information
+
+export V_VENDOR_DIR=vendor/$V_VENDOR/$V_PROJECT
+export V_VENDOR_BRANCH=vendor/$V_VENDOR/$V_PROJECT/source 	# 'source' to distinguish from $V_VENDOR_BRANCH/contrib/* branches
 export V_TAG=$V_VENDOR_DIR/$V_REF
+export V_VENDOR_FILE=$V_VENDOR_DIR/VENDOR.md
 ```
 
 Then run following commands to perform the vendor drop:
